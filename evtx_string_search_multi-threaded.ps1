@@ -12,13 +12,24 @@ function Search-EVTXFiles {
         [Parameter(Mandatory=$true)]
         [datetime]$EndDate,
         
+        [Parameter(Mandatory=$false)]
+        $LogName,
+
+        [Parameter(Mandatory=$false)]
+        $Provider,
+
         [switch]$CaseSensitive,
         
         [int]$MaxThreads = [Environment]::ProcessorCount
     )
     
     # Get all EVTX files in the directory
-    $evtxFiles = Get-ChildItem -Path $DirectoryPath -Filter "*.evtx" -File
+    if ($LogName) {
+        $LN = "*" + $LogName
+    } else {
+        $LN = "*.evtx"
+    }
+    $evtxFiles = Get-ChildItem -Path $DirectoryPath -Filter $LN -File
     
     if ($evtxFiles.Count -eq 0) {
         Write-Warning "No EVTX files found in $DirectoryPath"
@@ -33,7 +44,7 @@ function Search-EVTXFiles {
     
     # Script block to execute in each thread
     $scriptBlock = {
-        param($FilePath, $SearchString, $StartDate, $EndDate, $CaseSensitive)
+        param($FilePath, $SearchString, $StartDate, $EndDate, $CaseSensitive, $Provider)
         
         $results = @()
         $fileName = Split-Path $FilePath -Leaf
@@ -44,10 +55,16 @@ function Search-EVTXFiles {
             
             # First, try with FilterHashtable (fastest when it works)
             try {
-                $events = Get-WinEvent -Path $FilePath -FilterHashtable @{
+                # Build the base filter hashtable
+                $filterHashtable = @{
                     StartTime = $StartDate
                     EndTime = $EndDate
-                } -ErrorAction Stop
+                }
+                # Add Provider if it's not "NA"
+                if ($provider -ne "NA") {
+                    $filterHashtable.Add("ProviderName", $provider)
+                }
+                 $events = Get-WinEvent -Path $FilePath -FilterHashtable $filterHashtable -ErrorAction Stop
             }
             catch {
                 # If FilterHashtable fails, try getting all events and filter manually
@@ -55,6 +72,9 @@ function Search-EVTXFiles {
                     $allEvents = Get-WinEvent -Path $FilePath -ErrorAction Stop
                     $events = $allEvents | Where-Object { 
                         $_.TimeCreated -ge $StartDate -and $_.TimeCreated -le $EndDate 
+                    }
+                    if ($provider -ne "NA") {
+                        $events = $events | Where-Object { $_.ProviderName -eq $provider }
                     }
                 }
                 catch {
@@ -120,13 +140,16 @@ function Search-EVTXFiles {
     foreach ($file in $evtxFiles) {
         $powershell = [powershell]::Create()
         $powershell.RunspacePool = $runspacePool
-        
+        if (!($Provider) ) {
+            $Provider = "NA"
+        }
         $null = $powershell.AddScript($scriptBlock)
         $null = $powershell.AddParameter("FilePath", $file.FullName)
         $null = $powershell.AddParameter("SearchString", $SearchString)
         $null = $powershell.AddParameter("StartDate", $StartDate)
         $null = $powershell.AddParameter("EndDate", $EndDate)
         $null = $powershell.AddParameter("CaseSensitive", $CaseSensitive.IsPresent)
+        $null = $powershell.AddParameter("Provider", $Provider)
         
         $jobs += [PSCustomObject]@{
             PowerShell = $powershell
@@ -226,4 +249,5 @@ function Measure-SearchPerformance {
 # $results | Export-Csv -Path "rclone_search_results.csv" -NoTypeInformation
 
 # Performance test:
-# Measure-SearchPerformance -DirectoryPath "C:\Windows\System32\winevt\Logs" -SearchString "rclone.exe" -StartDate "2024-08-01" -EndDate "2024-09-02"
+# Measure-SearchPerformance -DirectoryPath "C:\Windows\System32\winevt\Logs" -SearchString "rclone.exe" -StartDate "2024-08-01" -EndDate "2024-09-02" -LogName Application.evtx -Provider ScreenConnect
+ Measure-SearchPerformance -DirectoryPath "D:\Autopsy\2025-08-22.SHS\Export" -SearchString "Connected" -StartDate "2025-07-01" -EndDate "2025-08-06" -LogName Application.evtx -Provider ScreenConnect
