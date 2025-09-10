@@ -220,21 +220,23 @@ function Measure-SearchPerformance {
         [string]$DirectoryPath,
         [string]$SearchString,
         [datetime]$StartDate,
-        [datetime]$EndDate
+        [datetime]$EndDate,
+        $LogName,
+        $Provider
     )
     
     Write-Host "Running performance comparison..." -ForegroundColor Cyan
     
     # Single-threaded test
-    Write-Host "Single-threaded test..." -ForegroundColor Yellow
-    $singleTime = Measure-Command {
-        $singleResults = Search-EVTXFiles -DirectoryPath $DirectoryPath -SearchString $SearchString -StartDate $StartDate -EndDate $EndDate -MaxThreads 1
-    }
+    #Write-Host "Single-threaded test..." -ForegroundColor Yellow
+    #$singleTime = Measure-Command {
+    #    $singleResults = Search-EVTXFiles -DirectoryPath $DirectoryPath -SearchString $SearchString -StartDate $StartDate -EndDate $EndDate -MaxThreads 1 -LogName $LogName -Provider $Provider
+    #}
     
     # Multi-threaded test
     Write-Host "Multi-threaded test..." -ForegroundColor Yellow
     $multiTime = Measure-Command {
-        $multiResults = Search-EVTXFiles -DirectoryPath $DirectoryPath -SearchString $SearchString -StartDate $StartDate -EndDate $EndDate
+        $multiResults = Search-EVTXFiles -DirectoryPath $DirectoryPath -SearchString $SearchString -StartDate $StartDate -EndDate $EndDate -LogName $LogName -Provider $Provider
     }
     
     Write-Host "`nPerformance Results:" -ForegroundColor Green
@@ -250,4 +252,4 @@ function Measure-SearchPerformance {
 
 # Performance test:
 # Measure-SearchPerformance -DirectoryPath "C:\Windows\System32\winevt\Logs" -SearchString "rclone.exe" -StartDate "2024-08-01" -EndDate "2024-09-02" -LogName Application.evtx -Provider ScreenConnect
- Measure-SearchPerformance -DirectoryPath "D:\Autopsy\2025-08-22.SHS\Export" -SearchString "Connected" -StartDate "2025-07-01" -EndDate "2025-08-06" -LogName Application.evtx -Provider ScreenConnect
+ Measure-SearchPerformance -DirectoryPath "D:\Autopsy\2025-08-22.SHS\Export" -SearchString "Connected" -StartDate "2025-07-01" -EndDate "2025-08-06" -LogName "Application.evtx" -Provider "ScreenConnect"
