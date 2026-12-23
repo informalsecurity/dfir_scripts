@@ -1,0 +1,289 @@
+{
+  "_README": [
+    "Built from IOCs.xlsx (73 rows). Placeholders marked _TODO MUST be completed before production scans.",
+    "Generic or legitimately common names (TranscodedWallpaper, t, LOGO, Update.exe, log, temp.py, v.txt, vclreg.exe) are matched by SHA256 or full path only, never by bare name.",
+    "Legit-product names abused by the actor (Syncovery, Macrium, Paragon, Google Backup and DR, axon-agent) are Watchlist (Medium) by name and High by hash/full path.",
+    "ESXi-only IOCs (/tmp/log, esxcli, public.pem) are carried as keywords/patterns to catch Windows-side staging or SSH command history."
+  ],
+  "IncidentName": "LPD Ransomware",
+  "SearchWindow": {
+    "_TODO": "Set to first-known-activity -> containment, with UTC offset",
+    "Start": "2026-11-12T20:23:00-05:00",
+    "End": "2026-12-13T11:00:00-05:00",
+    "PaddingHours": 0
+  },
+  "CompromisedUsers": [
+	"USER1",
+	"DOMAIN\\USER1",
+	"USER2",
+	"DOMAIN\\USER2",
+	"USER3",
+	"DOMAIN\\USER3"
+  ],
+  "AccountProfiles": [
+	{
+      "Name": "DOMAIN\\USER3",
+      "Sid": "S-1-5-21-REDACTED-1765890278-1246",
+      "ExpectedLogonTypes": [
+        "RDP"
+      ],
+      "ExpectedSources": [],
+      "ScheduledTaskAccount": true,
+      "ServiceAccount": false,
+      "AfterHoursExpected": false,
+      "Notes": "Domain admin"
+    }
+  ],
+  "_TODO_CompromisedUsers": "Add accounts as DOMAIN\\\\user AND their SIDs (S-1-5-21-...). SIDs matter: restored hosts often cannot reach a DC to translate names.",
+  "CompromisedHosts": {
+    "_TODO": "Add patient-zero / known HOK hosts: short names and IPs (exact or CIDR /24 or smaller)",
+    "Hostnames": [
+		"HOSTNAME1",
+		"HOSTNAME1.DOMAIN.local",
+		"ACMEDC2",
+		"ACMEDC2.DOMAIN.local",
+		"ACMEData-G.DOMAIN.local",
+		"ACMEData-G",
+		"ACMEVeeam.DOMAIN.local",
+		"ACMEVeeam",
+		"ACMEDC3",
+		"ACMEDC3.DOMAIN.local"
+	],
+    "IPs": [
+		"10.180.30.16",
+		"10.180.20.18",
+		"10.180.30.141",
+		"10.180.30.17"
+	]
+  },
+  "BusinessHours": {
+    "Start": "08:00",
+    "End": "17:00",
+    "Days": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri"
+    ]
+  },
+  "AllowedTools": [
+	"axon-agent.exe",
+	"acslaunch_win-64.exe",
+	"Message.vbs"
+  ],
+  "AllowedScheduledTasks": ["*SCHEDTASK1*", "*SCHEDTASK2*"],
+  "Scoring": {
+    "InvestigateEventScore": 125,
+    "InvestigateHostScore": 600,
+    "ReviewEventScore": 60,
+    "ReviewHostScore": 500,
+    "CategoryCap": 60,
+    "AccountCategoryCap": 100,
+    "BaselineDays": 30
+  },
+  "NetworkIOCs": {
+    "_TODO": "Add C2 / exfil IPs when known",
+    "IPs": [
+		"8.8.8.8"
+	],
+    "Domains": [
+      "bad.com",
+      "malware.com"
+    ]
+  },
+  "ToolPaths": [
+    {
+      "Path": "C:\\Users\\*\\AppData\\Roaming\\Microsoft\\Windows\\Themes\\*",
+      "MaxDepth": 2
+    },
+    "C:\\ProgramData\\malwaredrop\\*",
+    "C:\\ProgramData\\malwaredrop2\\*"
+    {
+      "Path": "C:\\Users\\*\\AppData\\Local\\Temp\\*",
+      "MaxDepth": 1,
+	  "Severity": "Low"
+    },
+    {
+      "Path": "C:\\Windows\\Temp\\*",
+      "MaxDepth": 2,
+	  "Severity": "Low"
+    },
+    "C:\\PerfLogs\\*",
+    "C:\\Users\\Public\\*"
+  ],
+  "ToolNames": [
+    "LegacyCollapse.exe",
+    "Fishscale.exe",
+    "libw.sys",
+    "JpBsampwZ",
+    "vcenter_python.zip",
+    "vclx370.dat",
+    "wFSzif7Ev",
+    "80683ff5-5a5c-4569-8724-492fc0800ea7",
+    "0683ff5-5a5c-4569-8724-492fc0800ea7",
+    "sam.hiv",
+    "sec.hiv",
+    "C:\\Users\\*\\AppData\\Roaming\\Microsoft\\Windows\\Themes\\vclreg.exe",
+    "C:\\Users\\*\\AppData\\Roaming\\Microsoft\\Windows\\Themes\\vclx370.dat",
+    "C:\\Users\\*\\AppData\\Roaming\\Microsoft\\Windows\\Themes\\t",
+    "C:\\Users\\*\\AppData\\Roaming\\Microsoft\\Windows\\Themes\\v.txt"
+  ],
+  "WatchlistToolNames": [
+    "SyncoveryService.exe",
+    "Syncovery*.exe",
+    "GoogleBackupAndDR.exe",
+    "MacriumReflect.exe",
+    "ParagonBackupRecovery.exe",
+    "vclreg.exe",
+    "azcopy*.exe",
+    "public.pem",
+    "AnyDesk*.exe",
+    "ScreenConnect*.exe",
+    "AteraAgent.exe",
+    "Splashtop*.exe",
+    "ngrok.exe",
+    "plink.exe",
+    "putty*.exe",
+    "WinSCP*.exe",
+    "procdump*.exe",
+    "rclone*.exe",
+    "Advanced_IP_Scanner*.exe",
+    "netscan.exe",
+    "AdFind.exe",
+    "PsExec*.exe",
+    "mimikatz*.exe",
+    "Rubeus*.exe",
+    "python*.exe"
+  ],
+  "BadHashes": [
+    "68F68D7CB94D458993D6CF95A083386303B21D93BB279D6C5DC6D291E8E6FB7F",
+    "14DC66D0DAEB62EEFF8DAC836D137831454BCC820776B48DCA23E8573EF61EC4",
+    "1C64C79EA7403777F5D197ACDD625F213D6B1EB32CA0E11B4654F32CA7660FE4",
+    "5BD42DA384271B9EC5CA273217E4514ECE0A6E819D9E8D0A639D1D42D1CD108A",
+    "E275A978CFDC037519BA66E51E16391756C66800BBC4E18904A1515F74427C86",
+    "DE42CC156292DA6B68D642ED30172FC43833522767F3B4ABAB92545885F28E2B",
+    "A78CF703DA63474EF1D8DE863C872FFBFAA97619627BBC5E1C7CCD86BD5B06C8",
+    "24A4DD32B633781C8C1193C9B445388CA7277799941A36BA9977B84382125E5C",
+    "0E8616D9F3270DF059861D676724BF5D12BBFC73BE41AD153B1EBD93F6A4F572",
+    "C85F2EB481F12CD08F216E7DE3C1ED3836A0648E404BAB1DF454B060A7ABC67E",
+    "4DAFA7B6633309282D9B4FD5E75142EEF438D970044E4D72CE090B7E1168BDA6",
+    "182464195B349309998C3EB07AE16E5FCAA12867F16089C6D946880C9A3EA87C",
+    "83AE098CBAFB61CAFCA3DC942B35562D871BD17E9ADFE9908DB60CAADCAE1066",
+    "91F6E19905D6DC67816CAFFEFE54AAEBA5E3D60EAF5CF332AC7CFF2915D81362",
+    "0D2CAB0A72ECE9941E57DC1663D3694DBB0980188421CD5E746C6A3720986F25",
+    "1B0F8E209BF686953DD143D6AC99B50F758CB1B18891D436D2F73632247D4966",
+    "BE3BF7585F90EE50F6B56895A41D2B2349AA2F292BA5805AB97585C66ECF61BB",
+    "4972FF3F1217E9BF8D3A5C3F9E96E0F8EDDAD2B29D89FC9A10353723F4A8FCF2",
+    "FA18908BDB6B16AFC99E0924FBC6B07C328C3044A6EC0E3B2D6418E09B80CC3E",
+    "4333FA4383F49D2D1D89B318A3DF52FEDFDCB355D992FAC127F091DF1E7C3A3A"
+  ],
+  "ScheduledTaskNames": [
+    "BadTask1*",
+    "BadTask2*",
+    "Badtask3*"
+  ],
+  "ServiceNames": [
+    "BadService1*"
+  ],
+  "Keywords": [
+    "teledrive2738",
+    "HeB5gK9u",
+    "roadtripusa.com/pacific-coast",
+    "--ssl-no-revoke --max-time 90",
+    "GhostPack/Rubeus",
+    "asreproast",
+    "Invoke-Mimikatz",
+    "kerberos::list",
+    "PowerSploit",
+    "esentutl /y /vss",
+    "ProgramData\\DrvMgr",
+    "sam.hiv",
+    "sec.hiv",
+    "/grant Staff:",
+    "ms-settings\\shell\\open\\command",
+    "execInstalledOnly",
+    "/tmp/log encrypt",
+    "vcenter_python",
+    "LegacyCollapse",
+    "Fishscale",
+    "JpBsampwZ",
+    "wFSzif7Ev",
+    "'blE:O'",
+    "SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkALgBEAG8AdwBuAGwAbwBhAGQAUwB0AHIAaQBuAGcAKAAnAGgAdAB0AHAAcwA6AC8ALwByAGEAdwAuAGcAaQB0AGgAdQBiAHUAcwBlAHIAYwBvAG4AdABlAG4AdAAuAGMAbwBtAC8A",
+    "UwBlAFQALQBJAHQAZQBtACAAKAAgACcAVgAnACsAJwBhAFIAJwAgACsAIAAnAEkAQQAnACAAKwAgACcAYgBsAEUAOgBPACcAIAArACAAJwBGAFMAJwAgACsA"
+  ],
+  "SuspiciousCommandPatterns": [
+    "vssadmin(\\.exe)?\\s+(delete|create)\\s+shadow",
+    "wmic(\\.exe)?\\s+shadowcopy\\s+delete",
+    "wbadmin(\\.exe)?\\s+delete",
+    "bcdedit(\\.exe)?.*recoveryenabled\\s+no",
+    "wevtutil(\\.exe)?\\s+(cl|clear-log)",
+    "(Set|Add)-MpPreference.*-(DisableRealtimeMonitoring|Exclusion)",
+    "comsvcs(\\.dll)?.*MiniDump",
+    "procdump.*lsass",
+    "ntdsutil",
+    "reg(\\.exe)?\\s+save\\s+hklm\\\\(sam|system|security)",
+    "esentutl(\\.exe)?.*/vss",
+    "icacls(\\.exe)?.*/grant",
+    "curl(\\.exe)?\\s.*-o\\s+\\S*%?te?mp%?",
+    "\\\\ms-settings\\\\|\\\\mscfile\\\\",
+    "amsiInitFailed|AmsiUtils|AmsiScanBuffer",
+    "\\{\\d\\}\\{\\d\\}[^\\r\\n]{0,40}-f\\s*'",
+    "azcopy|\\.blob\\.core\\.windows\\.net",
+    "esxcli|vim-cmd\\s+vmsvc",
+    "nltest.*/domain_trusts",
+    "net1?(\\.exe)?\\s+group\\s+\"?(domain|enterprise) admins",
+    "-e(nc|ncodedcommand)?\\s+[A-Za-z0-9+/=]{60,}",
+    "FromBase64String",
+    "DownloadString|DownloadFile|Net\\.WebClient",
+    "certutil.*-urlcache",
+    "netsh\\s+advfirewall\\s+set.*state\\s+off",
+    "fDenyTSConnections.*/d\\s+0",
+    "sekurlsa|kerberoast",
+    "\\\\\\\\[^\\\\\\s]+\\\\(ADMIN|C)\\$"
+  ],
+  "AdditionalScanPaths": [
+    "C:\\Users\\*\\Documents",
+    "C:\\Users\\*\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup",
+    "C:\\$Recycle.Bin",
+    {
+      "Path": "C:\\Windows",
+      "MaxDepth": 0
+    },
+    {
+      "Path": "C:\\Windows\\System32",
+      "MaxDepth": 0
+    },
+    {
+      "Path": "C:\\Windows\\System32\\drivers",
+      "MaxDepth": 0
+    }
+  ],
+  "ExcludePaths": [
+    "C:\\ProgramData\\Microsoft\\Windows Defender\\Definition Updates*",
+    "C:\\ProgramData\\Microsoft\\Windows Defender\\Scans*",
+    "C:\\ProgramData\\Microsoft\\Windows Defender\\Platform*",
+    "C:\\ProgramData\\Microsoft\\Search\\Data*",
+    "C:\\ProgramData\\Package Cache*"
+  ],
+  "Options": {
+    "MaxDepth": 8,
+    "MaxHashFileSizeMB": 100,
+    "EventLogBudgetSeconds": 240,
+    "EventQueryMaxSeconds": 90,
+    "FileSystemBudgetSeconds": 150,
+    "MaxFilesPerWalk": 30000,
+    "MaxEventsPerQuery": 250000,
+    "SidResolveTimeoutSeconds": 15,
+    "MaxHivesToLoad": 40,
+    "HashAllFilesInToolPaths": true,
+    "HashExecutablesOutsideWindowInToolPaths": true,
+    "HashExtensionlessFiles": true,
+    "RequireIdentityIOCs": true,
+    "FullDriveToolNameSearch": false,
+    "ScanAllFixedDrives": true,
+    "LoadOfflineUserHives": true,
+    "SkipChecks": []
+  }
+}
